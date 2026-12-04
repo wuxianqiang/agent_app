@@ -12,7 +12,6 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from pydantic import BaseModel, Field
 
 from deepagents import create_deep_agent
-from deepagents.middleware.summarization import SummarizationMiddleware
 
 from app.conversations import (
     backend_for,
@@ -88,14 +87,11 @@ async def chat(
     backend = backend_for(DATABASE_URL, user_id, thread_id)
     model = _model()
 
-    # Passing backend enables DeepAgents filesystem tools. Summarization writes
-    # conversation-history artifacts through the same isolated backend.
+    # create_deep_agent installs FilesystemMiddleware and SummarizationMiddleware
+    # when a backend is supplied. Both use this conversation-scoped backend.
     agent = create_deep_agent(
         model=model,
         backend=backend,
-        middleware=[
-            SummarizationMiddleware(model=model, backend=backend),
-        ],
         checkpointer=app.state.checkpointer,
     )
 
