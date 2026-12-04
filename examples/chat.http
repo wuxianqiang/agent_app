@@ -1,0 +1,20 @@
+### Health
+GET http://localhost:8000/health
+
+### First turn (DEV_AUTH_ENABLED=true only; no bearer token needed)
+POST http://localhost:8000/api/chat
+Content-Type: application/json
+
+{
+  "message": "Create /workspace/hello.txt with Hello from my agent, then read it."
+}
+
+### Continue a conversation by copying the thread_id from the first response
+POST http://localhost:8000/api/chat
+Content-Type: application/json
+Authorization: Bearer <JWT>
+
+{
+  "thread_id": "<THREAD_UUID>",
+  "message": "Read /workspace/hello.txt"
+}
